@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>¿Mi San Valentín?</title>
+    <style>
+        :root {
+            --primary-pink: #ff69b4; /* Rosa fuerte */
+            --secondary-pink: #ffb6c1; /* Rosa claro */
+            --gradient-start: #ffebf0; /* Rosa pastel muy claro */
+            --gradient-end: #ffeef0; /* Rosa pastel un poco más oscuro */
+            --heart-color: #ff99aa; /* Rosa de corazón */
+            --heart-glow: rgba(255, 153, 170, 0.6);
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, var(--gradient-start) 0%, var(--gradient-end) 100%);
+            font-family: 'Arial Black', sans-serif;
+            overflow: hidden;
+            color: #d63384;
+            position: relative;
+            touch-action: manipulation;
+        }
+
+        /* --- Estilo de la primera pantalla --- */
+        #pantalla-inicial {
+            display: flex; /* Visible por defecto */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            transition: opacity 0.5s ease;
+        }
+
+        /* --- Estilo de la segunda pantalla (confirmación) --- */
+        #pantalla-confirmacion {
+            display: none; /* Oculta por defecto */
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            opacity: 0;
+            transition: opacity 0.5s ease;
+            background: linear-gradient(135deg, var(--secondary-pink) 0%, #ff69b4 100%);
+            z-index: 1000;
+        }
+
+        #pantalla-confirmacion.visible {
+            display: flex;
+            opacity: 1;
+        }
+
+        h1 {
+            font-size: 2rem;
+            text-shadow: 0 0 10px rgba(214, 51, 132, 0.4);
+            margin: 20px 0;
+            z-index: 10;
+        }
+        
+        #pantalla-confirmacion h1 {
+            color: white;
+            text-shadow: 0 0 15px rgba(255, 255, 255, 0.6);
+        }
+
+        .game-area {
+            position: relative;
+            width: 90vw;
+            max-width: 600px;
+            height: 150px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        button {
+            padding: 15px 30px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border-radius: 50px;
+            border: none;
+            cursor: pointer;
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        button:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+        }
+
+        #btn-si, #btn-si-confirmacion {
+            background-color: var(--primary-pink);
+            color: white;
+            text-shadow: 0 0 5px rgba(255, 255, 255, 0.5);
+        }
+        #btn-si-confirmacion {
+            padding: 20px 40px;
+            font-size: 1.3rem;
+        }
+
+        /* Botón "No quiero" (original y en confirmación) */
+        .btn-no-flotante {
+            background-color: transparent;
+            border: 2px solid var(--primary-pink);
+            color: var(--primary-pink);
+            position: absolute;
+            white-space: nowrap;
+            transition: left 300ms cubic-bezier(0.22,1,0.36,1), top 300ms cubic-bezier(0.22,1,0.36,1), transform 300ms cubic-bezier(0.22,1,0.36,1);
+            animation: colores-neon 3s linear infinite;
+            z-index: 20;
+        }
+        #btn-no-confirmacion {
+            border: 2px solid white;
+            color: white;
+        }
+
+
+        @keyframes colores-neon {
+            0% { color: var(--primary-pink); border-color: var(--primary-pink); text-shadow: 0 0 8px var(--primary-pink); box-shadow: 0 0 8px var(--primary-pink); }
+            33% { color: var(--secondary-pink); border-color: var(--secondary-pink); text-shadow: 0 0 8px var(--secondary-pink); box-shadow: 0 0 8px var(--secondary-pink); }
+            66% { color: #8a2be2; border-color: #8a2be2; text-shadow: 0 0 8px #8a2be2; box-shadow: 0 0 8px #8a2be2; }
+            100% { color: var(--primary-pink); border-color: var(--primary-pink); text-shadow: 0 0 8px var(--primary-pink); box-shadow: 0 0 8px var(--primary-pink); }
+        }
+
+        .gif-container img {
+            max-width: 150px;
+            border-radius: 15px;
+            filter: drop-shadow(0 0 10px var(--primary-pink));
+        }
+
+        /* --- Decoración de Corazones Flotantes (fondo) --- */
+        .heart {
+            position: absolute;
+            font-size: 2rem;
+            color: var(--heart-color);
+            opacity: 0.6;
+            animation: floatHeart 10s infinite ease-in-out;
+            text-shadow: 0 0 5px var(--heart-glow);
+            z-index: 1;
+        }
+        .heart:nth-child(2n) { animation-delay: 2s; font-size: 1.5rem; opacity: 0.4; }
+        .heart:nth-child(3n) { animation-delay: 4s; font-size: 2.5rem; opacity: 0.7; }
+        .heart:nth-child(4n) { animation-delay: 6s; font-size: 1.8rem; opacity: 0.5; }
+
+        @keyframes floatHeart {
+            0% { transform: translate(0, 100vh) scale(0.8); opacity: 0; }
+            20% { opacity: 0.6; }
+            80% { opacity: 0.6; }
+            100% { transform: translate(0, -100vh) scale(1.2); opacity: 0; }
+        }
+
+        /* Pequeños brillos / estrellas */
+        .sparkle {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            opacity: 0;
+            animation: twinkle 5s infinite ease-in-out;
+            box-shadow: 0 0 8px white;
+            z-index: 0;
+        }
+        @keyframes twinkle {
+            0%, 100% { opacity: 0; transform: scale(0.5); }
+            50% { opacity: 0.8; transform: scale(1); }
+        }
+
+        /* Confetti decorativo */
+        .confetti {
+            position: absolute;
+            width: 8px;
+            height: 12px;
+            border-radius: 2px;
+            opacity: 0.95;
+            animation-name: confettiFall;
+            animation-timing-function: linear;
+            animation-iteration-count: infinite;
+            z-index: 2;
+        }
+
+        @keyframes confettiFall {
+            0% { transform: translateY(-10vh) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(110vh) rotate(360deg); opacity: 0.9; }
+        }
+
+        /* Estrellas para la pantalla inicial */
+        .init-star {
+            position: absolute;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle at 30% 30%, #fff, rgba(255,255,255,0.98) 25%, rgba(255,255,255,0.18) 70%);
+            box-shadow: 0 0 18px rgba(255,255,255,0.95), 0 0 28px rgba(255,182,193,0.08);
+            opacity: 0.4;
+            pointer-events: none;
+            z-index: 2; /* behind UI (UI uses z-index >= 5+) but above background */
+            animation: starTwinkle 3s ease-in-out infinite;
+        }
+
+        @keyframes starTwinkle {
+            0% { opacity: 0.25; transform: scale(0.7); }
+            45% { opacity: 1; transform: scale(1.05); }
+            100% { opacity: 0.28; transform: scale(0.8); }
+        }
+
+        /* Para tamaños de pantalla pequeños */
+        @media (max-width: 600px) {
+            h1 { font-size: 1.5rem; }
+            button { padding: 10px 20px; font-size: 1rem; }
+            #btn-si-confirmacion { font-size: 1.1rem; padding: 15px 30px; }
+            .gif-container img { max-width: 100px; }
+        }
+        /* Control de música de fondo */
+        #bg-play-btn {
+            position: fixed;
+            left: 16px;
+            bottom: 16px;
+            background: rgba(255,255,255,0.9);
+            color: #d63384;
+            border: 2px solid var(--primary-pink);
+            padding: 8px 12px;
+            border-radius: 24px;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.15);
+            cursor: pointer;
+            z-index: 2000;
+            font-weight: bold;
+        }
+
+        /* Botón '?' de acción rápida (flotante, rebotante y RGB) */
+        #btn-question {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            width: 44px;
+            height: 44px;
+            padding: 0;
+            border-radius: 50%;
+            border: 2px solid rgba(255,255,255,0.6);
+            box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+            cursor: pointer;
+            z-index: 2200;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            color: white;
+            will-change: transform, left, top, background;
+            user-select: none;
+        }
+
+        /* Botón modo oscuro (luna) */
+        #dark-mode-btn {
+            position: fixed;
+            top: 16px;
+            right: 16px;
+            width: 44px;
+            height: 44px;
+            padding: 6px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.92);
+            color: #d63384;
+            border: 2px solid rgba(255,105,180,0.18);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            z-index: 2200;
+            transition: background 200ms ease, transform 120ms ease, color 200ms ease;
+        }
+        #dark-mode-btn:active { transform: scale(0.96); }
+
+        body.dark-mode {
+            background: linear-gradient(180deg, #0f1724 0%, #0b1220 100%);
+            color: #e6eef8;
+        }
+        body.dark-mode h1 { color: #fff; }
+        body.dark-mode #pantalla-confirmacion { background: linear-gradient(135deg, rgba(30,30,40,0.95) 0%, rgba(16,16,24,0.95) 100%); }
+        body.dark-mode button#dark-mode-btn { background: rgba(34,40,52,0.9); color: #ffdce6; border-color: rgba(255,105,180,0.28); }
+        /* Slight adjustments so UI elements read in dark mode */
+        body.dark-mode button#btn-si, body.dark-mode #btn-si-confirmacion { box-shadow: 0 6px 18px rgba(0,0,0,0.5); }
+
+        /* En la pantalla de confirmación: desactivar la animación y adaptar colores.
+           No forzamos `position` aquí para permitir que el script posicione los botones con `fixed`. */
+        #pantalla-confirmacion .game-area .btn-no-flotante {
+            animation: none !important;
+            border-color: white !important;
+            color: white !important;
+        }
+        /* Asegurar que los botones estén en línea y centrados */
+        #pantalla-confirmacion .game-area {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            align-items: center;
+        }
+
+        /* Pequeña animación de latido para el botón Sí */
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            30% { transform: scale(1.03); }
+            60% { transform: scale(0.99); }
+            100% { transform: scale(1); }
+        }
+        #btn-si, #btn-si-confirmacion {
+            animation: heartbeat 3.5s infinite;
+        }
+
+        /* Igualar aspecto y tamaño de los botones de confirmación para alineado perfecto */
+        #btn-si-confirmacion, #btn-no-confirmacion {
+            padding: 18px 36px;
+            font-size: 1.15rem;
+            line-height: 1;
+            box-sizing: border-box;
+            min-width: 180px;
+            display: inline-block;
+            text-align: center;
+            vertical-align: middle;
+        }
+
+        /* Overlay de cooldown */
+        #cooldown-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.5);
+            z-index: 3000;
+        }
+        #cooldown-overlay .cooldown-box {
+            background: linear-gradient(135deg, rgba(255,255,255,0.06), rgba(255,255,255,0.08));
+            border: 2px solid rgba(255,255,255,0.12);
+            padding: 20px 28px;
+            border-radius: 16px;
+            text-align: center;
+            color: white;
+            backdrop-filter: blur(6px);
+        }
+        #cooldown-overlay h2 { margin: 0 0 12px 0; font-size: 1.6rem; }
+        #cooldown-overlay img { border-radius: 12px; box-shadow: 0 8px 30px rgba(0,0,0,0.4); }
+        .cooldown-count {
+            margin-top: 12px;
+            font-size: 3.2rem;
+            font-weight: 900;
+            letter-spacing: 2px;
+            transition: color 0.3s ease, transform 0.2s ease;
+        }
+
+        /* --- Decoraciones específicas para la pantalla de confirmación --- */
+        /* Usamos z-index pequeño para que siempre queden detrás de los botones */
+        .confirm-decor { position: absolute; pointer-events: none; z-index: 5; }
+
+        .confirm-heart {
+            font-size: 22px;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.12));
+            animation: confHeartRise 4200ms cubic-bezier(0.22,1,0.36,1) infinite;
+            will-change: transform, opacity;
+        }
+
+        @keyframes confHeartRise {
+            0% { transform: translateY(0) scale(0.95) rotate(-6deg); opacity: 1; }
+            45% { transform: translateY(-140px) scale(1.02) rotate(6deg); opacity: 1; }
+            100% { transform: translateY(0) scale(0.98) rotate(-6deg); opacity: 0.95; }
+        }
+
+        .confirm-balloon {
+            width: 36px;
+            height: 46px;
+            border-radius: 18px 18px 16px 16px;
+            position: absolute;
+            transform-origin: center bottom;
+            animation: balloonFloat 6000ms ease-in-out infinite;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+            box-shadow: 0 8px 18px rgba(0,0,0,0.12);
+        }
+
+        .confirm-balloon::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 34px;
+            background: rgba(255,255,255,0.6);
+            bottom: -28px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 1px;
+            opacity: 0.9;
+        }
+
+        @keyframes balloonFloat {
+            0% { transform: translateY(0) rotate(-3deg); }
+            50% { transform: translateY(-32px) rotate(4deg); }
+            100% { transform: translateY(0) rotate(-3deg); }
+        }
+
+        /* Pétalos que caen suavemente detrás de la UI */
+        .confirm-petal {
+            width: 10px;
+            height: 14px;
+            background: linear-gradient(180deg,#fff1f6,#ffd6e6);
+            border-radius: 6px 6px 6px 6px;
+            transform-origin: center;
+            opacity: 0.95;
+            animation: petalFall linear infinite;
+        }
+
+        @keyframes petalFall {
+            0% { transform: translateY(-30vh) rotate(0deg) scale(0.9); opacity: 0; }
+            10% { opacity: 1; }
+            60% { transform: translateY(40vh) rotate(180deg) scale(1); opacity: 0.95; }
+            100% { transform: translateY(110vh) rotate(360deg) scale(1); opacity: 0.85; }
+        }
+
+        /* Chispas sutiles detrás del contenido */
+        .confirm-sparkle {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fff8, rgba(255,255,255,0.05));
+            box-shadow: 0 0 18px rgba(255,255,255,0.6);
+            opacity: 0.9;
+            animation: sparkleSmall 2.6s ease-in-out infinite;
+        }
+
+        @keyframes sparkleSmall {
+            0% { transform: scale(0.6); opacity: 0.2; }
+            50% { transform: scale(1); opacity: 1; }
+            100% { transform: scale(0.6); opacity: 0.2; }
+        }
+
+        /* Cinta amplia de fondo, muy sutil */
+        .confirm-ribbon {
+            width: 70vw;
+            height: 180px;
+            border-radius: 100px;
+            opacity: 0.06;
+            filter: blur(18px);
+            background: linear-gradient(90deg, rgba(255,200,220,1), rgba(255,150,200,1));
+            transform: translateX(-50%);
+        }
+
+        /* Globos flotantes suaves en background */
+        .floating-balloon {
+            position: absolute;
+            width: 44px;
+            height: 56px;
+            border-radius: 22px 22px 18px 18px;
+            transform-origin: center bottom;
+            pointer-events: auto; /* permitir interacción para explotar */
+            z-index: 4; /* detrás de botones */
+            box-shadow: 0 10px 22px rgba(0,0,0,0.12);
+            opacity: 0.98;
+            transition: transform 260ms ease, opacity 260ms ease;
+        }
+        .floating-balloon::after {
+            content: '';
+            position: absolute;
+            width: 2px;
+            height: 36px;
+            background: rgba(255,255,255,0.6);
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            border-radius: 1px;
+            opacity: 0.85;
+        }
+
+        @keyframes floatRise {
+            0% { transform: translateY(0) scale(0.98); }
+            100% { transform: translateY(-120px) scale(1); }
+        }
+        @keyframes floatSway {
+            0% { transform: translateX(0) rotate(-3deg); }
+            50% { transform: translateX(12px) rotate(4deg); }
+            100% { transform: translateX(0) rotate(-3deg); }
+        }
+
+        /* Animación de 'pop' visual */
+        .balloon-pop {
+            transform: scale(1.6) translateY(-8px) !important;
+            opacity: 0 !important;
+            transition: transform 220ms ease, opacity 220ms ease;
+        }
+        /* Final embedded player modal */
+        #final-player-overlay {
+            position: fixed;
+            inset: 0;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            background: rgba(0,0,0,0.88);
+            z-index: 4000;
+        }
+        #final-player-box {
+            width: 90vw;
+            max-width: 980px;
+            max-height: 90vh;
+            background: transparent;
+            display:flex;
+            align-items:center;
+            justify-content:center;
+        }
+        #final-player {
+            width: 100%;
+            height: calc(min(56vw, 70vh));
+            background: black;
+        }
+        #final-player-close {
+            position: absolute;
+            right: 18px;
+            top: 18px;
+            background: rgba(255,255,255,0.9);
+            border: none;
+            padding: 8px 12px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            z-index: 4100;
+        }
+    </style>
+</head>
+<body>
+
+    <div id="pantalla-inicial">
+        <div class="gif-container">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExOHp1eXp6Znd4ZzR4eXp6Znd4ZzR4eXp6Znd4ZzR4eXp6Znd4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/KztT2c4u8mYYUiMKdJ/giphy.gif" alt="Cute bear">
+        </div>
+    
+        <h1>¿Quieres ser mi San Valentín? ❤️</h1>
+    
+        <div class="game-area">
+            <button id="btn-si" onclick="mostrarConfirmacion()">¡Sí, acepto!</button>
+            <button id="btn-no" class="btn-no-flotante">no quiero</button>
+        </div>
+    </div>
+    
+    <!-- Botón modo oscuro (luna) -->
+    <button id="dark-mode-btn" aria-label="Modo oscuro" title="Modo oscuro">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z" fill="currentColor" />
+        </svg>
+    </button>
+
+    <div id="pantalla-confirmacion">
+        <div class="gif-container" id="gif-old">
+            <img src="https://media.giphy.com/media/v1.Y2lkPTc5MGI3NjExbTdwN2VldW45c2MzaGFuam5zNjl4YXlqbzFwdDNrMTFzOTI1N3Y2YWMmdWlwPWFsbG93X3VzZSZjdD1n/q090vY7L39z3j4j4yP/giphy.gif" alt="Thinking cat" width="150">
+        </div>
+        <div class="gif-container" id="gif-new">
+            <img src="https://media.giphy.com/media/3o6Zt6ML6BklcajjsA/giphy.gif" alt="Cute gif" width="150">
+        </div>
+        <h1>¿Estás segura?</h1>
+        <div class="game-area">
+            <button id="btn-si-confirmacion" onclick="manejarSiConfirmacion()">¡Sí, estoy segura!</button>
+            <button id="btn-no-confirmacion" class="btn-no-flotante">no quiero (otra vez)</button>
+        </div>
+    </div>
+
+    <!-- Overlay de cooldown que aparece cuando se presiona 2 veces 'Sí' -->
+    <div id="cooldown-overlay" aria-hidden="true">
+        <div class="cooldown-box">
+            <h2>Feliz San Valentín</h2>
+            <img id="cooldown-gif" src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExMzl3b2I0OHk1ZGN4a3EwNmUxaTR1dmZ1aG81ZjZnOHJocXQzcHZscyZlcD12MV9pbnRlcm5hbF9naWZfYnlfaWQmY3Q9Zw/xOvhMKk3EyS1LKQtkK/giphy.gif" alt="Feliz San Valentín" width="260">
+            <div class="cooldown-count" id="cooldown-count">5</div>
+        </div>
+    </div>
+
+    <!-- Botón rápido '?' que pide confirmación antes de redirigir -->
+    <button id="btn-question" aria-label="Pregunta rápida">?</button>
+
+    <script>
+        // Generar corazones y brillos aleatorios
+        for (let i = 0; i < 20; i++) {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤';
+            heart.style.left = `${Math.random() * 100}vw`;
+            heart.style.animationDuration = `${5 + Math.random() * 10}s`;
+            heart.style.animationDelay = `${Math.random() * 8}s`;
+            heart.style.fontSize = `${1 + Math.random() * 2}rem`;
+            document.body.appendChild(heart);
+
+            const sparkle = document.createElement('div');
+            sparkle.classList.add('sparkle');
+            sparkle.style.width = `${5 + Math.random() * 10}px`;
+            sparkle.style.height = sparkle.style.width;
+            sparkle.style.left = `${Math.random() * 100}vw`;
+            sparkle.style.top = `${Math.random() * 100}vh`;
+            sparkle.style.animationDuration = `${3 + Math.random() * 7}s`;
+            sparkle.style.animationDelay = `${Math.random() * 5}s`;
+            document.body.appendChild(sparkle);
+        }
+
+        // Añadir confetti decorativo (no intrusivo)
+        const confettiColors = ['#FFD1DC','#FFC107','#FF6B6B','#76E4F7','#C084FC'];
+        for (let i = 0; i < 12; i++) {
+            const conf = document.createElement('div');
+            conf.classList.add('confetti');
+            conf.style.background = confettiColors[Math.floor(Math.random() * confettiColors.length)];
+            conf.style.left = `${Math.random() * 100}vw`;
+            conf.style.top = `${-Math.random() * 20}vh`;
+            const dur = 6 + Math.random() * 6;
+            conf.style.animationDuration = `${dur}s`;
+            conf.style.animationDelay = `${Math.random() * 6}s`;
+            conf.style.transform = `rotate(${Math.random() * 360}deg)`;
+            document.body.appendChild(conf);
+        }
+
+        // Estrellas sutiles para la pantalla inicial (más visibles)
+        function createInitialStars() {
+            const container = document.getElementById('pantalla-inicial');
+            if (!container) return;
+            const starCount = 42;
+            for (let i = 0; i < starCount; i++) {
+                const s = document.createElement('div');
+                s.className = 'init-star';
+                // posiciones en % para adaptarse a distintos tamaños
+                s.style.left = `${Math.random() * 100}%`;
+                s.style.top = `${Math.random() * 100}%`;
+                const size = 4 + Math.floor(Math.random() * 12);
+                s.style.width = `${size}px`;
+                s.style.height = `${size}px`;
+                // slight variation in twinkle speed and phase
+                s.style.animationDuration = `${2 + Math.random() * 3}s`;
+                s.style.animationDelay = `${Math.random() * 4}s`;
+                // subtle tint variations
+                if (Math.random() < 0.2) s.style.boxShadow = '0 0 22px rgba(255,240,255,0.98)';
+                container.appendChild(s);
+            }
+        }
+
+        // create initial stars immediately
+        createInitialStars();
+
+        // --- Dark mode toggle ---
+        (function setupDarkMode() {
+            const btn = document.getElementById('dark-mode-btn');
+            if (!btn) return;
+
+            function apply(mode) {
+                if (mode) document.body.classList.add('dark-mode');
+                else document.body.classList.remove('dark-mode');
+                try { localStorage.setItem('darkMode', mode ? '1' : '0'); } catch (e) {}
+            }
+
+            // Initialize from preference or system
+            let pref = null;
+            try { pref = localStorage.getItem('darkMode'); } catch (e) {}
+            if (pref === null || pref === undefined) {
+                // respect system preference by default
+                const sys = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+                apply(sys);
+            } else {
+                apply(pref === '1');
+            }
+
+            btn.addEventListener('click', function(){
+                const isDark = document.body.classList.contains('dark-mode');
+                apply(!isDark);
+            });
+        })();
+
+        // --- Lógica de la primera pantalla ---
+        const btnNoInicial = document.getElementById('btn-no');
+        let posIniX = 0; // centro X en coordenadas de viewport (px)
+        let posIniY = 0; // centro Y en coordenadas de viewport (px)
+
+        // Inicializar posiciones: poner ambos botones fijos y simétricos respecto al centro
+        (function posicionInicialBotones() {
+            const offset = Math.min(140, Math.round((window.innerWidth * 0.16)) );
+            const centerX = window.innerWidth / 2;
+            const centerY = window.innerHeight / 2 + 40; /* bajar botones 40px */
+
+            const btnSi = document.getElementById('btn-si');
+            const siRect = btnSi.getBoundingClientRect();
+            btnSi.style.position = 'fixed';
+            btnSi.style.left = `${centerX - offset - siRect.width / 2}px`;
+            btnSi.style.top = `${centerY - siRect.height / 2}px`;
+
+            // Cambiar 'no' a posición fija para poder moverlo por todo el viewport
+            btnNoInicial.style.position = 'fixed';
+            const rect = btnNoInicial.getBoundingClientRect();
+            posIniX = centerX + offset; // centro X deseado
+            posIniY = centerY; // centro Y deseado
+            btnNoInicial.style.left = `${posIniX - rect.width / 2}px`;
+            btnNoInicial.style.top = `${posIniY - rect.height / 2}px`;
+        })();
+
+        // Contadores y banderas
+        let attemptsNo = 0; // intentos de tocar 'no quiero'
+        let rickRolled = false;
+        // Audio tick
+        let _audioCtx = null;
+        let _lastTick = 0;
+        function playTick() {
+            const now = Date.now();
+            if (now - _lastTick < 120) return; // throttle
+            _lastTick = now;
+            try {
+                if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (_audioCtx.state === 'suspended') _audioCtx.resume();
+                const o = _audioCtx.createOscillator();
+                const g = _audioCtx.createGain();
+                o.type = 'sine';
+                o.frequency.value = 1200;
+                o.connect(g);
+                g.connect(_audioCtx.destination);
+                const t = _audioCtx.currentTime;
+                g.gain.setValueAtTime(0.0001, t);
+                g.gain.exponentialRampToValueAtTime(0.2, t + 0.01);
+                g.gain.exponentialRampToValueAtTime(0.0001, t + 0.08);
+                o.start(t);
+                o.stop(t + 0.09);
+            } catch (e) { /* ignore audio errors */ }
+        }
+
+        const huirInicial = (e) => {
+            if (document.getElementById('pantalla-inicial').style.opacity === '0') return; // No mover si la pantalla está oculta
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const dx = clientX - posIniX;
+            const dy = clientY - posIniY;
+            const distancia = Math.hypot(dx, dy);
+
+            const umbral = e.touches ? 150 : 120;
+            if (distancia < umbral) {
+                const angle = Math.atan2(dy, dx);
+                const pushAmount = 100; // pixels a empujar
+                posIniX -= Math.cos(angle) * pushAmount;
+                posIniY -= Math.sin(angle) * pushAmount;
+                playTick();
+
+                // Limitar dentro del viewport (dejar margen de 8px)
+                const btnRectNow = btnNoInicial.getBoundingClientRect();
+                const halfW = btnRectNow.width / 2;
+                const halfH = btnRectNow.height / 2;
+
+                posIniX = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, posIniX));
+                posIniY = Math.max(halfH + 8, Math.min(window.innerHeight - halfH - 8, posIniY));
+
+                // Evitar superposición con el botón "Sí" (aproximación usando su rect)
+                const btnSi = document.getElementById('btn-si');
+                const siRect = btnSi.getBoundingClientRect();
+                const siCenterX = siRect.left + siRect.width / 2;
+                const siCenterY = siRect.top + siRect.height / 2;
+                const ddx = posIniX - siCenterX;
+                const ddy = posIniY - siCenterY;
+                const distBtn = Math.hypot(ddx, ddy) || 1;
+                const minDist = (btnRectNow.width + siRect.width) / 2 + 12;
+                if (distBtn < minDist) {
+                    const ang = Math.atan2(ddy, ddx);
+                    const push = (minDist - distBtn) + 12;
+                    posIniX += Math.cos(ang) * push;
+                    posIniY += Math.sin(ang) * push;
+                    posIniX = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, posIniX));
+                    posIniY = Math.max(halfH + 8, Math.min(window.innerHeight - halfH - 8, posIniY));
+                }
+
+                // Aplicar nueva posición
+                btnNoInicial.style.left = `${posIniX - halfW}px`;
+                btnNoInicial.style.top = `${posIniY - halfH}px`;
+            }
+        };
+
+        document.addEventListener('mousemove', huirInicial);
+        btnNoInicial.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            huirInicial(e);
+        });
+        // Soporte táctil: seguir el movimiento del dedo para huir en móviles
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            huirInicial(e);
+        }, { passive: false });
+
+        // --- Lógica de la segunda pantalla (Confirmación) ---
+        const pantallaInicial = document.getElementById('pantalla-inicial');
+        const pantallaConfirmacion = document.getElementById('pantalla-confirmacion');
+        const btnNoConfirmacion = document.getElementById('btn-no-confirmacion');
+
+        // Manejo de intentos: contar solo interacciones reales (click/touch/mousedown)
+        function handleNoAttempt() {
+            attemptsNo++;
+            playTick();
+            if (attemptsNo >= 10 && !rickRolled) {
+                rickRolled = true;
+                // Redirigir en la misma pestaña a YouTube (abrir el enlace proporcionado)
+                try {
+                    window.location.href = 'https://www.youtube.com/watch?v=mHJ3l18YqNM';
+                } catch (e) {
+                    // Si por alguna razón falla, intentamos abrir en la misma pestaña mediante replace
+                    try { window.location.replace('https://www.youtube.com/watch?v=mHJ3l18YqNM'); } catch (e) {}
+                }
+            }
+        }
+
+        // Adjuntar listeners a ambos botones 'no quiero' y asegurar que respondan a hover/touch
+        btnNoInicial.addEventListener('mousedown', handleNoAttempt);
+        btnNoInicial.addEventListener('click', handleNoAttempt);
+        btnNoInicial.addEventListener('touchstart', (e) => { e.preventDefault(); handleNoAttempt(); });
+
+        btnNoConfirmacion.addEventListener('mousedown', handleNoAttempt);
+        btnNoConfirmacion.addEventListener('click', handleNoAttempt);
+        btnNoConfirmacion.addEventListener('touchstart', (e) => { e.preventDefault(); handleNoAttempt(); });
+
+        // Cuando el cursor se acerque o el dedo se apoye, llamar a la función de huida específica
+        document.addEventListener('mousemove', (e) => { huirInicial(e); huirConfirmacion(e); });
+        document.addEventListener('touchmove', (e) => { huirInicial(e); huirConfirmacion(e); }, { passive: false });
+
+        let attemptsNoConfirm = 0; // no-used separately but kept for clarity
+        let confirmPresses = 0; // contar pulsos extra en la confirmación
+
+        function mostrarConfirmacion() {
+            // Mostrar confirmación (un solo paso)
+            confirmPresses = 0;
+            // Eliminar estrellas de la pantalla inicial al mostrar confirmación
+            try {
+                const init = document.getElementById('pantalla-inicial');
+                if (init) {
+                    const stars = init.querySelectorAll('.init-star');
+                    stars.forEach(s => s.remove());
+                }
+            } catch (e) {}
+            const titulo = pantallaConfirmacion.querySelector('h1');
+            titulo.textContent = '¿Estás segura?';
+
+            // Ocultar el GIF viejo y dejar solo el nuevo cuando se muestra la confirmación
+            const oldGif = document.getElementById('gif-old');
+            if (oldGif) oldGif.style.display = 'none';
+
+            // Usar el GIF proporcionado en la misma página (no abrir nueva pestaña)
+            const newGifImg = document.querySelector('#gif-new img');
+            if (newGifImg) {
+                newGifImg.src = 'https://media.tenor.com/991M04pGJ18AAAAM/cute.gif';
+                newGifImg.width = 150;
+            }
+
+            // La posición simétrica se aplicará justo después de que la pantalla de confirmación sea visible
+            // para asegurar que los rects estén calculados correctamente.
+
+            // Crear decoraciones temáticas (corazones, globos) en la confirmación
+            createConfirmationDecor();
+
+            pantallaInicial.style.opacity = '0';
+            setTimeout(() => {
+                pantallaInicial.style.display = 'none';
+                pantallaConfirmacion.classList.add('visible');
+                // Mostrar el botón '?' cuando la pantalla de confirmación sea visible
+                if (window.enableQuestionButton) {
+                    try { window.enableQuestionButton(); } catch (e) {}
+                }
+            }, 500); // Espera a que la pantalla inicial se desvanezca
+
+            // Reiniciar posición de los botones en la pantalla de confirmación
+            setTimeout(() => {
+                const btnSiConf = document.getElementById('btn-si-confirmacion');
+                const btnNoConf = document.getElementById('btn-no-confirmacion');
+                const offset = 140; // separación horizontal desde el centro
+                const centerX = Math.round(window.innerWidth / 2);
+                // Bajar los botones al 70% del alto, pero manteniendo al menos 100px de margen inferior
+                const desiredCenterY = Math.min(window.innerHeight - 100, Math.round(window.innerHeight * 0.70));
+
+                // Forzar position fixed y usar transform para centrar por su centro
+                btnSiConf.style.position = 'fixed';
+                btnNoConf.style.position = 'fixed';
+                btnSiConf.style.transform = 'translate(-50%, -50%)';
+                btnNoConf.style.transform = 'translate(-50%, -50%)';
+
+                // Obtener tamaños actuales
+                const siRect = btnSiConf.getBoundingClientRect();
+                const noRect = btnNoConf.getBoundingClientRect();
+
+                // Calcular centros deseados y aplicar clamp usando la mitad de los anchos
+                let centerSiX = centerX - offset;
+                let centerNoX = centerX + offset;
+
+                const minCenterSiX = Math.round(siRect.width / 2) + 8;
+                const maxCenterSiX = Math.round(window.innerWidth - siRect.width / 2) - 8;
+                const minCenterNoX = Math.round(noRect.width / 2) + 8;
+                const maxCenterNoX = Math.round(window.innerWidth - noRect.width / 2) - 8;
+
+                centerSiX = Math.max(minCenterSiX, Math.min(maxCenterSiX, centerSiX));
+                centerNoX = Math.max(minCenterNoX, Math.min(maxCenterNoX, centerNoX));
+
+                // Clamp vertical center según la mitad de la altura máxima entre ambos botones
+                const halfMaxH = Math.round(Math.max(siRect.height, noRect.height) / 2);
+                const minCenterY = halfMaxH + 8;
+                const maxCenterY = window.innerHeight - halfMaxH - 8;
+                const centerY = Math.max(minCenterY, Math.min(maxCenterY, desiredCenterY));
+
+                // Colocar usando coordenadas de centro (left/top = center) y transform para centrar visualmente
+                btnSiConf.style.left = `${centerSiX}px`;
+                btnSiConf.style.top = `${centerY}px`;
+
+                btnNoConf.style.left = `${centerNoX}px`;
+                btnNoConf.style.top = `${centerY}px`;
+
+                // Guardar centro del botón 'no' para lógica de huida
+                posConfX = centerNoX;
+                posConfY = centerY;
+            }, 80);
+        }
+
+        // Crear decoraciones (corazones, globos, pétalos y chispas) dentro de la pantalla de confirmación.
+        function createConfirmationDecor() {
+            clearConfirmationDecor();
+            const container = document.getElementById('pantalla-confirmacion');
+            if (!container) return;
+
+            // Fondo sutil tipo cinta para dar volumen (atrás de todo)
+            const ribbon = document.createElement('div');
+            ribbon.className = 'confirm-decor confirm-ribbon';
+            ribbon.style.left = `${Math.round(window.innerWidth/2)}px`;
+            ribbon.style.top = `${Math.round(window.innerHeight*0.28)}px`;
+            ribbon.style.transform = 'translate(-50%, -50%)';
+            container.appendChild(ribbon);
+
+            // Corazones dispersos por toda la pantalla, pero dejando margen para su animación vertical
+            const heartCount = 22;
+            const heartMaxMove = 140; // debe dejar espacio vertical para confHeartRise
+            const margin = 12;
+            const minHeartY = heartMaxMove + margin;
+            const maxHeartY = Math.max(minHeartY + 20, window.innerHeight - heartMaxMove - margin);
+            for (let i = 0; i < heartCount; i++) {
+                const h = document.createElement('div');
+                h.className = 'confirm-decor confirm-heart';
+                h.textContent = '❤';
+                const left = Math.round(margin + Math.random() * (window.innerWidth - margin * 2));
+                const top = Math.round(minHeartY + Math.random() * (maxHeartY - minHeartY));
+                h.style.left = `${left}px`;
+                h.style.top = `${top}px`;
+                h.style.fontSize = `${12 + Math.random() * 22}px`;
+                h.style.opacity = `${0.7 + Math.random() * 0.3}`;
+                h.style.animationDelay = `${Math.random() * 1200}ms`;
+                container.appendChild(h);
+            }
+
+            // Globos decorativos distribuidos por todo el viewport (sin salirse al animar)
+            const balloonColors = ['#FF6B8A', '#FFB6C1', '#FF8A80', '#FFC0CB', '#FF9DBB'];
+            const balloonCount = 10;
+            const balloonMaxRise = 120; // Debe coincidir con floatRise
+            const leftMargin = 20;
+            const rightMargin = 20;
+            const minBalloonTop = balloonMaxRise + margin;
+            const maxBalloonTop = Math.max(minBalloonTop + 40, window.innerHeight - balloonMaxRise - margin);
+            for (let i = 0; i < balloonCount; i++) {
+                const b = document.createElement('div');
+                b.className = 'confirm-decor confirm-balloon';
+                b.style.background = `linear-gradient(180deg, ${balloonColors[i%balloonColors.length]} 0%, #ff6b9a 100%)`;
+                const left = Math.round(leftMargin + Math.random() * (window.innerWidth - leftMargin - rightMargin));
+                const top = Math.round(minBalloonTop + Math.random() * (maxBalloonTop - minBalloonTop));
+                b.style.left = `${left}px`;
+                b.style.top = `${top}px`;
+                b.style.opacity = `${0.9 - Math.random() * 0.15}`;
+                b.style.animationDelay = `${Math.random() * 600}ms`;
+                container.appendChild(b);
+            }
+
+            // Pétalos cayendo (decorativos)
+            const petalCount = 18;
+            for (let i = 0; i < petalCount; i++) {
+                const p = document.createElement('div');
+                p.className = 'confirm-decor confirm-petal';
+                const left = Math.round(Math.random() * (window.innerWidth - 20)) + 10;
+                p.style.left = `${left}px`;
+                // Iniciar en una posición aleatoria por encima para variar
+                p.style.top = `${-20 - Math.round(Math.random() * 200)}px`;
+                p.style.animationDuration = `${5000 + Math.random() * 6000}ms`;
+                p.style.animationDelay = `${Math.random() * 1200}ms`;
+                p.style.transform = `rotate(${Math.random() * 360}deg)`;
+                container.appendChild(p);
+            }
+
+            // Chispas sutiles en background
+            const sparks = 12;
+            for (let i = 0; i < sparks; i++) {
+                const s = document.createElement('div');
+                s.className = 'confirm-decor confirm-sparkle';
+                const left = Math.round(Math.random() * (window.innerWidth - 20)) + 10;
+                const top = Math.round(window.innerHeight * (0.2 + Math.random() * 0.6));
+                s.style.left = `${left}px`;
+                s.style.top = `${top}px`;
+                s.style.animationDelay = `${Math.random() * 1200}ms`;
+                container.appendChild(s);
+            }
+
+            // Añadir globos flotantes adicionales (suaves) que son interactivos y persisten
+            createFloatingBalloons(18);
+        }
+
+        function clearConfirmationDecor() {
+            const container = document.getElementById('pantalla-confirmacion');
+            if (!container) return;
+            const olds = container.querySelectorAll('.confirm-decor');
+            olds.forEach(n => n.remove());
+            // Ocultar y detener el botón '?' si está activo
+            if (window.disableQuestionButton) {
+                try { window.disableQuestionButton(); } catch (e) {}
+            }
+        }
+
+        // Crear varios globos flotantes suaves alrededor (detached, behind elements)
+        function createFloatingBalloons(count) {
+            const container = document.getElementById('pantalla-confirmacion');
+            if (!container) return;
+            const colors = ['#FF6B8A', '#FF9DBB', '#FFB6C1', '#FF85A1', '#FFC0CB'];
+            const areaLeft = Math.round(window.innerWidth * 0.08);
+            const areaRight = Math.round(window.innerWidth * 0.92);
+            const areaTop = Math.round(window.innerHeight * 0.28);
+            const areaBottom = Math.round(window.innerHeight * 0.88);
+
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('div');
+                el.className = 'confirm-decor floating-balloon';
+                const color = colors[i % colors.length];
+                el.style.background = `linear-gradient(180deg, ${color} 0%, rgba(255,120,160,0.95) 100%)`;
+
+                // Initial position somewhere in the confirmation vertical band
+                const left = Math.round(areaLeft + Math.random() * (areaRight - areaLeft));
+                const top = Math.round(areaTop + Math.random() * (areaBottom - areaTop) - 40);
+                el.style.left = `${left}px`;
+                el.style.top = `${top}px`;
+
+                // Randomize sizes a bit
+                const w = 34 + Math.round(Math.random() * 20);
+                const h = Math.round(w * 1.2);
+                el.style.width = `${w}px`;
+                el.style.height = `${h}px`;
+                el.style.borderRadius = `${Math.round(w/2)}px ${Math.round(w/2)}px ${Math.round(w/2.5)}px ${Math.round(w/2.5)}px`;
+
+                // Durations for rise and sway
+
+                const riseDur = 10000 + Math.round(Math.random() * 8000); // 10-18s
+                const swayDur = 3000 + Math.round(Math.random() * 5000); // 3-8s
+                // Make rise alternate and infinite so balloons keep floating up and down
+                el.style.animation = `floatRise ${riseDur}ms linear ${Math.random()*800}ms infinite alternate, floatSway ${swayDur}ms ease-in-out ${Math.random()*800}ms infinite`;
+
+                // Slight opacity variation
+                el.style.opacity = `${0.85 + Math.random()*0.15}`;
+                // Allow popping via click/touch
+                el.addEventListener('click', function popHandler(ev) {
+                    ev.stopPropagation(); ev.preventDefault();
+                    if (el._popped) return; el._popped = true;
+                    playPopSound();
+                    el.classList.add('balloon-pop');
+                    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+                });
+                el.addEventListener('touchstart', function(ev) {
+                    ev.stopPropagation(); ev.preventDefault();
+                    if (el._popped) return; el._popped = true;
+                    playPopSound();
+                    el.classList.add('balloon-pop');
+                    setTimeout(() => { if (el.parentNode) el.parentNode.removeChild(el); }, 260);
+                }, { passive: false });
+
+                container.appendChild(el);
+            }
+        }
+
+        // Play a short pop sound via WebAudio
+        function playPopSound() {
+            try {
+                if (!_audioCtx) _audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+                if (_audioCtx.state === 'suspended') _audioCtx.resume();
+                const sampleRate = _audioCtx.sampleRate;
+                const bufferSize = Math.floor(sampleRate * 0.12);
+                const buffer = _audioCtx.createBuffer(1, bufferSize, sampleRate);
+                const data = buffer.getChannelData(0);
+                for (let i = 0; i < bufferSize; i++) {
+                    // white noise with exponential decay
+                    data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.04));
+                }
+                const src = _audioCtx.createBufferSource();
+                src.buffer = buffer;
+                const bp = _audioCtx.createBiquadFilter(); bp.type = 'highpass'; bp.frequency.value = 600;
+                const gain = _audioCtx.createGain(); gain.gain.value = 0.0001;
+                src.connect(bp); bp.connect(gain); gain.connect(_audioCtx.destination);
+                const now = _audioCtx.currentTime;
+                gain.gain.setValueAtTime(0.0001, now);
+                gain.gain.exponentialRampToValueAtTime(0.6, now + 0.004);
+                gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.12);
+                src.start(now); src.stop(now + 0.15);
+            } catch (e) { /* ignore audio errors */ }
+        }
+
+        let posConfX = 0; // Posición inicial del botón 'No' en confirmación (centro en px)
+        let posConfY = 0;
+
+        const huirConfirmacion = (e) => {
+            if (!pantallaConfirmacion.classList.contains('visible')) return; // No mover si la pantalla no es visible
+
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+
+            const dx = clientX - posConfX;
+            const dy = clientY - posConfY;
+            const distancia = Math.hypot(dx, dy);
+
+            const umbral = e.touches ? 150 : 120;
+            if (distancia < umbral) {
+                const angle = Math.atan2(dy, dx);
+                const pushAmount = 100;
+                posConfX -= Math.cos(angle) * pushAmount;
+                posConfY -= Math.sin(angle) * pushAmount;
+                playTick();
+
+                const btnRectNow = btnNoConfirmacion.getBoundingClientRect();
+                const halfW = btnRectNow.width / 2;
+                const halfH = btnRectNow.height / 2;
+
+                posConfX = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, posConfX));
+                posConfY = Math.max(halfH + 8, Math.min(window.innerHeight - halfH - 8, posConfY));
+
+                // Evitar superposición con el botón 'sí' en confirmación
+                const btnSiConf = document.getElementById('btn-si-confirmacion');
+                const siRect = btnSiConf.getBoundingClientRect();
+                const siCenterX = siRect.left + siRect.width / 2;
+                const siCenterY = siRect.top + siRect.height / 2;
+                const ddx = posConfX - siCenterX;
+                const ddy = posConfY - siCenterY;
+                const distBtn = Math.hypot(ddx, ddy) || 1;
+                const minDist = (btnRectNow.width + siRect.width) / 2 + 12;
+                if (distBtn < minDist) {
+                    const ang = Math.atan2(ddy, ddx);
+                    const push = (minDist - distBtn) + 12;
+                    posConfX += Math.cos(ang) * push;
+                    posConfY += Math.sin(ang) * push;
+                    posConfX = Math.max(halfW + 8, Math.min(window.innerWidth - halfW - 8, posConfX));
+                    posConfY = Math.max(halfH + 8, Math.min(window.innerHeight - halfH - 8, posConfY));
+                }
+
+                // Como usamos `transform: translate(-50%,-50%)` para centrar visualmente,
+                // `left` y `top` deben contener las coordenadas del centro del botón.
+                btnNoConfirmacion.style.left = `${posConfX}px`;
+                btnNoConfirmacion.style.top = `${posConfY}px`;
+            }
+        };
+
+        document.addEventListener('mousemove', huirConfirmacion);
+        btnNoConfirmacion.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            huirConfirmacion(e);
+        });
+        // Soporte táctil en pantalla de confirmación
+        document.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            huirConfirmacion(e);
+        }, { passive: false });
+
+        // Manejo de confirmaciones múltiples para el botón "Sí"
+        function manejarSiConfirmacion() {
+            // Un solo click hace el cooldown inmediato
+            // Limpiar decoraciones al proceder para evitar elementos solapados
+            clearConfirmationDecor();
+
+            // Reproducir la canción solicitada durante el countdown
+            // Video: https://www.youtube.com/watch?v=TqCriWIIrqc
+            try { createOverlayPlayer('TqCriWIIrqc'); } catch (e) { console.warn(e); }
+            const overlay = document.getElementById('cooldown-overlay');
+            const countEl = document.getElementById('cooldown-count');
+            overlay.style.display = 'flex';
+            overlay.setAttribute('aria-hidden', 'false');
+
+            // Cambiar texto del overlay
+            const boxTitle = overlay.querySelector('h2');
+            if (boxTitle) boxTitle.textContent = 'Se está abriendo tu regalo!';
+
+            let remaining = 5;
+            const colors = ['#FF6B6B', '#FFD166', '#6BCB77', '#4D96FF', '#C084FC'];
+            function updateVisual() {
+                countEl.textContent = remaining;
+                const color = colors[(5 - remaining) % colors.length];
+                countEl.style.color = color;
+                countEl.style.transform = 'scale(1.05)';
+                setTimeout(() => countEl.style.transform = 'scale(1)', 150);
+            }
+
+            updateVisual();
+            const iv = setInterval(() => {
+                remaining--;
+                if (remaining <= 0) {
+                    clearInterval(iv);
+                    overlay.style.display = 'none';
+                    overlay.setAttribute('aria-hidden', 'true');
+                    // Parar y destruir el player del overlay antes de mostrar el reproductor embebido
+                    try { destroyOverlayPlayer(); } catch (e) {}
+                    // Pausar música de fondo para que se escuche el video
+                    try { if (window.pauseBackgroundMusic) window.pauseBackgroundMusic(); } catch (e) {}
+                    // Mostrar reproductor embebido en la misma página
+                    try { showFinalPlayer('Wn-4bn4aLiY'); } catch (e) { try { if (window.pauseBackgroundMusic) window.pauseBackgroundMusic(); } catch (e) {} window.location.href = 'https://www.youtube.com/watch?v=Wn-4bn4aLiY'; }
+                } else {
+                    updateVisual();
+                }
+            }, 1000);
+        }
+
+        // --- Overlay music player utilities ---
+        let _overlayPlayer = null;
+        function createOverlayPlayer(videoId) {
+            // Ensure container
+            if (!document.getElementById('overlay-music-iframe')) {
+                const div = document.createElement('div');
+                div.id = 'overlay-music-iframe';
+                div.style.position = 'absolute';
+                div.style.left = '-9999px';
+                div.style.width = '0px';
+                div.style.height = '0px';
+                document.body.appendChild(div);
+            }
+
+            function buildPlayer() {
+                try {
+                    if (_overlayPlayer) try { _overlayPlayer.destroy(); } catch (e) {}
+                    _overlayPlayer = new YT.Player('overlay-music-iframe', {
+                        height: '0', width: '0', videoId: videoId,
+                        playerVars: { autoplay: 1, controls: 0, rel: 0, modestbranding: 1 },
+                        events: { onReady: function(ev) {
+                            try { ev.target.unMute(); ev.target.playVideo(); } catch (e) {}
+                        } }
+                    });
+                } catch (e) { console.warn('overlay player failed', e); }
+            }
+
+            if (window.YT && window.YT.Player) {
+                buildPlayer();
+            } else {
+                // Load API if needed and chain callbacks
+                const prev = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = function() {
+                    if (typeof prev === 'function') try { prev(); } catch (e) {}
+                    buildPlayer();
+                };
+                if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+                    const tag = document.createElement('script');
+                    tag.src = 'https://www.youtube.com/iframe_api';
+                    document.head.appendChild(tag);
+                }
+            }
+        }
+
+        function destroyOverlayPlayer() {
+            try {
+                if (_overlayPlayer && typeof _overlayPlayer.destroy === 'function') {
+                    _overlayPlayer.stopVideo && _overlayPlayer.stopVideo();
+                    _overlayPlayer.destroy();
+                }
+            } catch (e) {}
+            const div = document.getElementById('overlay-music-iframe');
+            if (div && div.parentNode) div.parentNode.removeChild(div);
+            _overlayPlayer = null;
+        }
+
+        // --- Final embedded player (replaces redirect) ---
+        let _finalPlayer = null;
+        function showFinalPlayer(videoId) {
+            // ensure DOM nodes
+            let overlay = document.getElementById('final-player-overlay');
+            if (!overlay) {
+                overlay = document.createElement('div');
+                overlay.id = 'final-player-overlay';
+                const box = document.createElement('div'); box.id = 'final-player-box';
+                const playerDiv = document.createElement('div'); playerDiv.id = 'final-player';
+                const btn = document.createElement('button'); btn.id = 'final-player-close'; btn.textContent = 'Cerrar';
+                btn.addEventListener('click', () => destroyFinalPlayer());
+                box.appendChild(playerDiv);
+                overlay.appendChild(box);
+                overlay.appendChild(btn);
+                document.body.appendChild(overlay);
+            }
+
+            // destroy any overlay music player
+            try { destroyOverlayPlayer(); } catch (e) {}
+
+            overlay.style.display = 'flex';
+
+            function buildPlayer() {
+                try {
+                    if (_finalPlayer) try { _finalPlayer.destroy(); } catch (e) {}
+                    _finalPlayer = new YT.Player('final-player', {
+                        width: '100%',
+                        height: '100%',
+                        videoId: videoId,
+                        playerVars: { autoplay: 1, controls: 1, rel: 0, modestbranding: 1 },
+                        events: { onReady: function(ev) { try { ev.target.playVideo(); } catch (e){} } }
+                    });
+                } catch (e) { console.warn('Final player build failed', e); }
+            }
+
+            if (window.YT && window.YT.Player) buildPlayer();
+            else {
+                const prev = window.onYouTubeIframeAPIReady;
+                window.onYouTubeIframeAPIReady = function() { if (typeof prev === 'function') try { prev(); } catch (e){}; buildPlayer(); };
+                if (!document.querySelector('script[src="https://www.youtube.com/iframe_api"]')) {
+                    const tag = document.createElement('script'); tag.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(tag);
+                }
+            }
+        }
+
+        function destroyFinalPlayer() {
+            try {
+                const overlay = document.getElementById('final-player-overlay');
+                if (_finalPlayer && typeof _finalPlayer.destroy === 'function') {
+                    try { _finalPlayer.stopVideo && _finalPlayer.stopVideo(); } catch (e) {}
+                    _finalPlayer.destroy();
+                }
+                _finalPlayer = null;
+                if (overlay && overlay.parentNode) overlay.parentNode.removeChild(overlay);
+            } catch (e) { console.warn(e); }
+            // Resume background music when the final player modal is closed
+            try { if (window.resumeBackgroundMusic) window.resumeBackgroundMusic(); } catch (e) {}
+        }
+
+        // Reproducir música de fondo usando la API de IFrame de YouTube
+        (function setupBackgroundPlayer() {
+            try {
+                const playedFlag = localStorage.getItem('bgMusicPlayed');
+                const videoId = 'R_xAo-kijEg';
+                let bgPlayer = null;
+
+                // Contenedor oculto para el player (la API reemplaza este div)
+                function ensurePlayerDiv() {
+                    if (!document.getElementById('bg-music-iframe')) {
+                        const div = document.createElement('div');
+                        div.id = 'bg-music-iframe';
+                        div.style.width = '0px';
+                        div.style.height = '0px';
+                        div.style.overflow = 'hidden';
+                        div.style.position = 'absolute';
+                        div.style.left = '-9999px';
+                        document.body.appendChild(div);
+                    }
+                }
+
+                // Carga de la API de YouTube
+                function loadYouTubeAPI(callback) {
+                    if (window.YT && window.YT.Player) return callback();
+                    const tag = document.createElement('script');
+                    tag.src = 'https://www.youtube.com/iframe_api';
+                    tag.onload = function() {};
+                    document.head.appendChild(tag);
+
+                    // API requiere una función global onYouTubeIframeAPIReady
+                    window.onYouTubeIframeAPIReady = function() {
+                        callback();
+                    };
+                }
+
+                function createPlayer() {
+                    ensurePlayerDiv();
+                    bgPlayer = new YT.Player('bg-music-iframe', {
+                        height: '0',
+                        width: '0',
+                        videoId: videoId,
+                        playerVars: {
+                            autoplay: 1,
+                            loop: 1,
+                            playlist: videoId,
+                            controls: 0,
+                            rel: 0,
+                            modestbranding: 1,
+                            mute: 1
+                        },
+                        events: {
+                            onReady: function(event) {
+                                try { event.target.mute(); event.target.playVideo(); } catch (e) {}
+                            }
+                        }
+                    });
+                }
+
+                // Expose controls to pause/resume background music from other parts of the page
+                window.pauseBackgroundMusic = function() {
+                    try {
+                        if (bgPlayer && typeof bgPlayer.pauseVideo === 'function') {
+                            bgPlayer.pauseVideo();
+                        }
+                    } catch (e) { /* ignore */ }
+                };
+                window.resumeBackgroundMusic = function() {
+                    try {
+                        if (bgPlayer && typeof bgPlayer.playVideo === 'function') {
+                            bgPlayer.playVideo();
+                        }
+                    } catch (e) { /* ignore */ }
+                };
+
+                function unmuteAndPlay() {
+                    try {
+                        if (bgPlayer && typeof bgPlayer.unMute === 'function') {
+                            bgPlayer.unMute();
+                            bgPlayer.playVideo();
+                            localStorage.setItem('bgMusicPlayed', '1');
+                            const btn = document.getElementById('bg-play-btn'); if (btn) btn.style.display = 'none';
+                            document.removeEventListener('click', unmuteAndPlay);
+                        }
+                    } catch (e) { console.warn(e); }
+                }
+
+                loadYouTubeAPI(function() {
+                    createPlayer();
+                });
+
+                // Si no se ha reproducido antes, mostramos botón para que el usuario pueda permitir audio
+                if (!playedFlag) {
+                    const btn = document.createElement('button');
+                    btn.id = 'bg-play-btn';
+                    btn.textContent = 'Tocar música';
+                    btn.addEventListener('click', function() {
+                        // Si player listo, desmutear y reproducir; si no, crear y luego desmutear
+                        if (window.YT && window.YT.Player && !bgPlayer) createPlayer();
+                        // Ejecutar unmute al click
+                        setTimeout(unmuteAndPlay, 200);
+                    });
+                    document.body.appendChild(btn);
+
+                    // También intentamos desmutear en el primer gesto del usuario
+                    document.addEventListener('click', unmuteAndPlay, { once: true });
+                } else {
+                    // Si ya se tocó antes, intentamos crear el player (silenciado) y luego desmutear en gesto
+                    document.addEventListener('click', unmuteAndPlay, { once: true });
+                }
+
+            } catch (e) {
+                console.warn('No se pudo configurar la reproducción de fondo:', e);
+            }
+        })();
+
+        function ganasteFinal() {
+            alert('¡YEEEES! ¡Sabía que estabas segura! 🥰 Eres la mejor!');
+            window.location.href = "https://www.youtube.com/watch?v=mHJ3l18YqNM"; 
+        }
+
+        // --- Botón '?' flotante: confirmación previa y redirección, además rebota y cambia color RGB ---
+        (function setupQuestionButton() {
+            const btn = document.getElementById('btn-question');
+            if (!btn) return;
+            // Hidden until confirmation screen requests it
+            btn.style.display = 'none';
+            btn.style.position = 'fixed';
+            let waitingConfirm = false;
+            let revertTimer = null;
+            const targetUrl = 'https://www.youtube.com/watch?v=sgyqafoCVcA';
+
+            // Small circular jitter around a corner position (no large floating)
+            let baseX = Math.max(window.innerWidth - 56, 56);
+            let baseY = Math.max(window.innerHeight - 56, 56);
+            let lastTs = performance.now();
+            const radius = 8; // small jitter radius in px
+            const freq = 0.9; // cycles per second for the small circular motion
+            const colorFreq = 0.8; // color pulse frequency
+
+            function showConfirmState() {
+                btn.textContent = '¿seguro?';
+                waitingConfirm = true;
+                if (revertTimer) clearTimeout(revertTimer);
+                revertTimer = setTimeout(() => {
+                    waitingConfirm = false;
+                    btn.textContent = '?';
+                }, 4000);
+            }
+
+            function handlePress(ev) {
+                ev && ev.preventDefault && ev.preventDefault();
+                if (!waitingConfirm) {
+                    playTick();
+                    showConfirmState();
+                    return;
+                }
+                try { window.location.href = targetUrl; } catch (e) { try { window.location.replace(targetUrl); } catch (e) {} }
+            }
+
+            btn.addEventListener('click', handlePress, { passive: false });
+            btn.addEventListener('touchstart', function(e){ e.preventDefault(); handlePress(e); }, { passive: false });
+
+            // Animation loop for small circular jitter and pink/white pulsing
+            function step(now) {
+                const dt = Math.min(40, now - lastTs) / 1000;
+                lastTs = now;
+
+                const t = now / 1000;
+                const ox = Math.cos(t * 2 * Math.PI * freq) * radius;
+                const oy = Math.sin(t * 2 * Math.PI * freq) * radius;
+
+                // Apply small jitter around base position (corner)
+                btn.style.left = `${Math.round(baseX + ox)}px`;
+                btn.style.top = `${Math.round(baseY + oy)}px`;
+
+                // Pulse between pink and white using a gradient with oscillating blend
+                const alpha = 0.5 + 0.5 * Math.sin(t * 2 * Math.PI * colorFreq);
+                const pinkAlpha = 0.6 + 0.4 * alpha; // 0.6-1.0
+                const whiteAlpha = 0.95 - 0.45 * alpha; // 0.95-0.5
+                btn.style.background = `linear-gradient(135deg, rgba(255,105,180,${pinkAlpha}) 0%, rgba(255,255,255,${whiteAlpha}) 100%)`;
+
+                btn._floatAnim = requestAnimationFrame(step);
+            }
+
+            function startFloating() {
+                if (btn._floatAnim) return; // already running
+                // show button and set base position to bottom-right corner with margin
+                btn.style.display = 'flex';
+                const margin = 48;
+                baseX = Math.max(window.innerWidth - margin, margin);
+                baseY = Math.max(window.innerHeight - margin, margin);
+                lastTs = performance.now();
+                btn._floatAnim = requestAnimationFrame(step);
+            }
+
+            function stopFloating() {
+                if (btn._floatAnim) cancelAnimationFrame(btn._floatAnim);
+                btn._floatAnim = null;
+                if (revertTimer) { clearTimeout(revertTimer); revertTimer = null; }
+                waitingConfirm = false;
+                btn.textContent = '?';
+                btn.style.display = 'none';
+            }
+
+            // Expose controls to global scope so other functions can show/hide the button
+            window.enableQuestionButton = startFloating;
+            window.disableQuestionButton = stopFloating;
+
+            // Keep corner base on resize
+            window.addEventListener('resize', function(){
+                const margin = 48;
+                baseX = Math.max(window.innerWidth - margin, margin);
+                baseY = Math.max(window.innerHeight - margin, margin);
+            });
+        })();
+    </script>
+</body>
+</html> 
